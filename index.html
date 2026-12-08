@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Petualangan Mufradat</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Amiri:wght@400;700&display=swap">
+<style>
+:root{--bg:#fbf1d9;--ink:#12302f;--card:#fffaf0;--line:#e3cf9f;--pri:#0e7c78;--pri-ink:#fff;--acc:#f2a516;--ok:#2e9e5b;--bad:#d9534f;--okbg:#d8f3e2;--badbg:#fbdcda;--shadow:#d9c28a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f2524;--ink:#f7ecd2;--card:#18393a;--line:#2f5a58;--pri:#38b2ac;--pri-ink:#06201f;--acc:#f6b93b;--okbg:#1c4a35;--badbg:#5a2a28;--shadow:#0a1a19;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f2524;--ink:#f7ecd2;--card:#18393a;--line:#2f5a58;--pri:#38b2ac;--pri-ink:#06201f;--acc:#f6b93b;--okbg:#1c4a35;--badbg:#5a2a28;--shadow:#0a1a19;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Baloo 2",system-ui,sans-serif;font-size:18px;min-height:100vh}
+#app{max-width:760px;margin:0 auto;padding:16px}
+h1,h2{margin:.2em 0}
+.ar{font-family:Amiri,"Traditional Arabic",serif;direction:rtl;line-height:1.7}
+.btn{font:inherit;font-weight:700;border:0;border-radius:14px;padding:12px 18px;background:var(--pri);color:var(--pri-ink);box-shadow:0 4px 0 var(--shadow);cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--shadow)}
+.btn.alt{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.hero{text-align:center;padding:30px 10px}
+.hero .big{font-size:84px}
+.hero h1{font-size:44px;line-height:1.05}
+.grid{display:grid;gap:12px}.g2{grid-template-columns:1fr 1fr}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px}
+.menu .btn{padding:22px;font-size:22px}
+.pos{display:flex;align-items:center;gap:14px;text-align:left;width:100%}
+.pos .n{font-size:36px}.pos small{display:block;font-weight:500;opacity:.8}
+.map{position:relative;padding-left:26px}.map:before{content:"";position:absolute;left:10px;top:10px;bottom:10px;border-left:4px dashed var(--line)}
+.q{text-align:center;padding:20px 10px}.q .em{font-size:64px}.q .ar{font-size:42px}
+.opts{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.opts .btn{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:none;min-height:56px}
+.opts .btn.ok,.cell.ok{background:var(--okbg);border-color:var(--ok)}.opts .btn.no,.cell.no{background:var(--badbg);border-color:var(--bad)}
+.opts .btn.ar{font-size:26px}
+.fb{min-height:30px;text-align:center;font-weight:700;margin-top:10px}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.cell{font:inherit;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px;min-height:56px;cursor:pointer}
+.cell.sel{border-color:var(--acc);background:var(--bg)}.cell.gone{visibility:hidden}
+.cell.ar{font-size:24px}
+.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.mem .cell{min-height:80px;font-size:18px}
+.mem .cell.ar{font-size:22px}.mem .cell.down{background:var(--pri);color:var(--pri-ink);font-size:30px}
+.slot{min-height:64px;border:2px dashed var(--line);border-radius:14px;padding:8px;display:flex;gap:8px;flex-wrap:wrap;direction:rtl;margin:10px 0}
+.words{display:flex;gap:8px;flex-wrap:wrap;direction:rtl;justify-content:center}
+.stars{font-size:34px;letter-spacing:4px}
+.flip{width:100%;min-height:230px;font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px;cursor:pointer}
+.flip .ar{font-size:44px}.flip .em{font-size:56px;display:block}
+.pop{animation:pop .35s}@keyframes pop{50%{transform:scale(1.12)}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const T=[
+{n:"Sapaan Pertemuan",e:"🤝",s:[["أَهْلًا وَسَهْلًا","selamat datang"],["كَيْفَ حَالُكَ","apa kabarmu?"]],w:[
+["السَّلَامُ عَلَيْكُمْ","as-salāmu ʻalaikum","salam (semoga keselamatan atas kalian)","👋"],
+["وَعَلَيْكُمُ السَّلَامُ","wa ʻalaikumus salām","jawaban salam","🤲"],
+["أَهْلًا وَسَهْلًا","ahlan wa sahlan","selamat datang","🏠"],
+["أَهْلًا بِكَ","ahlan bika","jawaban selamat datang","😊"],
+["صَبَاحُ الْخَيْرِ","shabāhul khairi","selamat pagi","🌅"],
+["صَبَاحُ النُّورِ","shabāhun nūri","jawaban selamat pagi","🌤️"],
+["نَهَارُكَ سَعِيدٌ","nahāruka saʻīdun","selamat siang","☀️"],
+["نَهَارٌ مُبَارَكٌ سَعِيدٌ","nahārun mubārakun saʻīdun","jawaban selamat siang","🌞"],
+["مَسَاءُ الْخَيْرِ","masāʼul khairi","selamat sore","🌇"],
+["مَسَاءُ النُّورِ","masāʼun nūri","jawaban selamat sore","🌆"],
+["لَيْلَتُكَ سَعِيدَةٌ","lailatuka saʻīdatun","selamat malam","🌙"],
+["لَيْلَةٌ مُبَارَكَةٌ سَعِيدَةٌ","lailatun mubārakatun saʻīdatun","jawaban selamat malam","🌃"],
+["كَيْفَ حَالُكَ","kaifa ḥāluka?","apa kabarmu?","🙋"],
+["أَنَا بِخَيْرٍ","anā bikhairin","saya baik","😄"],
+["بَارَكَ اللهُ فِي عُمْرِكَ","bārakallāhu fī ʻumrika","semoga Allah memberkahi umurmu","🎂"],
+["وَفِيكَ بَارَكَ اللهُ","wa fīka bārakallāhu","semoga Allah memberkahimu juga","🎁"]]},
+{n:"Salam Perpisahan",e:"👋",s:[["لَا شُكْرَ عَلَى وَاجِبٍ","sama-sama"],["إِلَى اللِّقَاءِ","sampai jumpa"]],w:[
+["إِلَى اللِّقَاءِ","ilal liqāʼi","sampai jumpa","🤝"],
+["مَعَ السَّلَامَةِ","maʻas salāmati","selamat jalan","🚶"],
+["شُكْرًا","syukran","terima kasih","🙏"],
+["لَا شُكْرَ عَلَى وَاجِبٍ","lā syukra ʻalā wājibin","sama-sama","😊"],
+["عَفْوًا","ʻafwan","maaf","🙇"],
+["لَا بَأْسَ","lā baʼsa","tidak apa-apa","👍"],
+["فِي أَمَانِ اللهِ","fī amānillāhi","semoga dalam lindungan Allah","🛡️"],
+["وَدَاعًا","wadāʻan","selamat tinggal","👋"]]},
+{n:"Profesi",e:"🧑‍🔧",s:[["هُوَ مُهَنْدِسٌ","dia (lk) insinyur"],["هِيَ مُمَرِّضَةٌ","dia (pr) perawat"]],w:[
+["صَيَّادٌ","shayyādun","nelayan/pemburu (laki-laki)","🎣"],
+["خَيَّاطٌ","khayyāthun","penjahit (laki-laki)","🧵"],
+["مُمَرِّضٌ","mumarridhun","perawat (laki-laki)","💉"],
+["مُهَنْدِسٌ","muhandisun","insinyur (laki-laki)","📐"],
+["صَيَّادَةٌ","shayyādatun","nelayan/pemburu (perempuan)","🐟"],
+["خَيَّاطَةٌ","khayyāthatun","penjahit (perempuan)","🪡"],
+["مُمَرِّضَةٌ","mumarridhatun","perawat (perempuan)","🩺"],
+["مُهَنْدِسَةٌ","muhandisatun","insinyur (perempuan)","🏗️"]]},
+{n:"Tempat Umum",e:"🏙️",s:[["هُوَ فِي الْمَلْعَبِ","dia di lapangan"],["هِيَ فِي السُّوقِ","dia di pasar"]],w:[
+["مُسْتَشْفًى","mustasyfan","rumah sakit","🏥"],
+["سُوقٌ","sūqun","pasar","🛒"],
+["مَلْعَبٌ","malʻabun","lapangan","⚽"],
+["شَارِعٌ","syāriʻun","jalan","🛣️"],
+["مَحَطَّةُ الْحَافِلَاتِ","maḥaṭṭatul ḥāfilāti","terminal/halte bus","🚌"],
+["حَدِيقَةُ الْحَيَوَانَاتِ","ḥadīqatul ḥayawānāti","kebun binatang","🦁"],
+["عِيَادَةٌ","ʻiyādatun","klinik","🩹"],
+["صَيْدَلِيَّةٌ","shaidaliyyatun","apotek","💊"]]}];
+const GAMES=[["Tebak Arti","🎯"],["Kenali Kata","🔊"],["Misi Terjemah","🧭"],["Pasangkan","🔗"],["Memory Match","🃏"],["Quiz Kilat","⚡"],["Susun Kalimat","🧩"]];
+const $=document.getElementById("app"),sh=a=>[...a].sort(()=>Math.random()-.5);
+const st={stars:T.map(()=>GAMES.map(()=>0)),pts:0},pos={t:0};let timers=[];
+const open=i=>i==0||Math.max(...st.stars[i-1])>=2;
+const total=()=>st.stars.flat().reduce((a,b)=>a+b,0);
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="ar-SA";u.rate=.8;speechSynthesis.speak(u)}catch(e){}}
+function clr(){timers.forEach(clearInterval);timers.forEach(clearTimeout);timers=[]}
+function go(h){clr();$.innerHTML=h;window.scrollTo(0,0)}
+const bar=(l,r)=>`<div class="top"><button class="btn alt" onclick="${l[1]}">${l[0]}</button><b>${r}</b></div>`;
+function start(){go(`<div class="hero"><div class="big">🧭</div><h1>Petualangan Mufradat</h1><p>Latihan kosakata bahasa Arab kelas V</p><button class="btn" style="font-size:30px;padding:14px 34px" aria-label="Mulai" onclick="menu()">▶</button></div>`)}
+function menu(){go(`<div class="hero"><h2>Menu Utama</h2><p>⭐ ${total()} bintang · ${st.pts} poin</p></div><div class="grid g2 menu"><button class="btn" onclick="learnThemes()">📖 Belajar</button><button class="btn" onclick="posMap()">🗺️ Bermain</button></div>`)}
+function learnThemes(){go(bar(["Kembali","menu()"],"Belajar")+`<div class="grid g2">${T.map((t,i)=>`<button class="btn alt" onclick="cards(${i})">${t.e}<br>${t.n}</button>`).join("")}</div>`)}
+let deck=[],ci=0,fl=false,known=new Set();
+function cards(i,only){pos.t=i;deck=only?T[i].w.filter((_,k)=>!known.has(k)).map(w=>w):T[i].w;ci=0;fl=false;card()}
+function card(){const w=deck[ci];if(!w){return go(bar(["Kembali","learnThemes()"],T[pos.t].n)+`<div class="card hero"><div class="big">🎉</div><p>Semua kartu sudah dilihat.</p><button class="btn" onclick="cards(${pos.t})">Ulangi</button></div>`)}
+go(bar(["Kembali","learnThemes()"],`${ci+1}/${deck.length}`)+`<button class="flip" onclick="fl=!fl;card()">${fl?`<span class="em">${w[3]}</span><div>${w[1]}</div><b>${w[2]}</b>`:`<span class="em">${w[3]}</span><div class="ar">${w[0]}</div>`}</button><div class="grid g2" style="margin-top:12px"><button class="btn alt" onclick="speak('${w[0]}')">🔊 Suara</button><button class="btn alt" onclick="fl=!fl;card()">🔄 Balik</button><button class="btn alt" onclick="ci=Math.max(0,ci-1);fl=false;card()">◀ Sebelumnya</button><button class="btn" onclick="ci++;fl=false;card()">Berikutnya ▶</button></div>`)}
+function posMap(){go(bar(["Kembali","menu()"],`⭐ ${total()}`)+`<h2>Peta Petualangan</h2><div class="map grid">${T.map((t,i)=>`<button class="btn ${open(i)?'':'alt'} pos" ${open(i)?`onclick="gameMenu(${i})"`:"disabled"}><span class="n">${open(i)?t.e:"🔒"}</span><span>Pos ${i+1}: ${t.n}<small>${open(i)?"⭐ "+st.stars[i].reduce((a,b)=>a+b,0)+"/21":"Raih 2 bintang di satu permainan pos sebelumnya"}</small></span></button>`).join("")}</div>`)}
+function gameMenu(i){pos.t=i;go(bar(["Peta","posMap()"],T[i].n)+`<div class="grid">${GAMES.map((g,k)=>`<button class="btn alt pos" onclick="play(${k})"><span class="n">${g[1]}</span><span>${g[0]}<small>${"⭐".repeat(st.stars[i][k])||"Belum dimainkan"}</small></span></button>`).join("")}</div>`)}
+function play(k){pos.g=k;[quiz,quiz,quiz,match,memory,quiz,order][k](k)}
+function fin(pct,pts){const s=pct>=90?3:pct>=60?2:pct>=30?1:0,i=pos.t,k=pos.g;st.stars[i][k]=Math.max(st.stars[i][k],s);st.pts+=pts;
+const nx=i<3&&open(i+1)&&Math.max(...st.stars[i])>=2;
+go(`<div class="hero"><div class="big">${s?"🎉":"💪"}</div><h2>${GAMES[k][0]}</h2><div class="stars">${"⭐".repeat(s)}${"☆".repeat(3-s)}</div><p>${Math.round(pct)}% benar · +${pts} poin</p><div class="grid"><button class="btn" onclick="play(${k})">🔁 Ulangi</button><button class="btn alt" onclick="gameMenu(${i})">Menu permainan</button>${nx?`<button class="btn alt" onclick="gameMenu(${i+1})">Pos berikutnya ➜</button>`:""}</div></div>`)}
+function quiz(k){const th=T[pos.t],pool=sh(th.w),kilat=k==5,N=kilat?999:5;let i=0,ok=0,pts=0,tl=30,lock=false;
+const head=()=>bar(["Keluar",`gameMenu(${pos.t})`],kilat?`⏱️ <span id=tm>${tl}</span> · ${pts} poin`:`${Math.min(i+1,N)}/${N} · ${pts} poin`);
+function ask(){lock=false;const it=pool[i%pool.length],dir=k==0||k==2?i%2:k==1?(i%2):i%2;
+const wrong=sh(th.w.filter(w=>w!==it)).slice(0,3),opts=sh([it,...wrong]);
+const pr=k==1?`<button class="btn" style="font-size:34px" onclick="speak('${it[0]}')">🔊</button>${dir?`<p>Pilih tulisan Arabnya</p>`:`<p>Pilih artinya</p>`}`:
+dir?`<div>${k==0?`<span class="em">${it[3]}</span>`:""}</div><b>${it[2]}</b><p>Pilih tulisan Arabnya</p>`:`<div>${k==0?`<span class="em">${it[3]}</span>`:""}</div><div class="ar">${it[0]}</div><p>Pilih artinya</p>`;
+go(head()+`<div class="card q">${pr}</div><div class="opts">${opts.map((o,j)=>`<button class="btn ${dir?'ar':''}" data-j="${j}">${dir?o[0]:o[2]}</button>`).join("")}</div><div class="fb" id=fb></div>`);
+if(k==1)setTimeout(()=>speak(it[0]),300);
+document.querySelectorAll(".opts .btn").forEach(b=>b.onclick=()=>{if(lock)return;lock=true;const good=opts[b.dataset.j]===it;b.classList.add(good?"ok":"no");
+if(good){ok++;pts+=10;fb.textContent=["Hebat! 🎉","Benar! ⭐","Mantap! 🚀"][i%3]}else{fb.innerHTML=`Belum tepat. Jawaban: <span class=ar>${it[0]}</span> = ${it[2]}`;[...document.querySelectorAll(".opts .btn")].find(x=>opts[x.dataset.j]===it).classList.add("ok")}
+i++;if(!kilat&&i>=N)return timers.push(setTimeout(()=>fin(ok/N*100,pts),1400));timers.push(setTimeout(()=>{if(!kilat||tl>0)ask()},good?700:1500))})}
+ask();if(kilat)timers.push(setInterval(()=>{tl--;const e=document.getElementById("tm");if(e)e.textContent=tl;if(tl<=0){clr();fin(i?ok/i*100:0,pts)}},1000))}
+function match(){const th=T[pos.t],ws=sh(th.w).slice(0,4);let a=null,done=0,miss=0;
+const L=sh(ws.map((w,i)=>[i,w[0],1])),R=sh(ws.map((w,i)=>[i,w[2],0]));
+go(bar(["Keluar",`gameMenu(${pos.t})`],"Pasangkan")+`<p>Ketuk satu kartu, lalu pasangannya.</p><div class="grid g2"><div class="grid" id=l>${L.map(x=>`<button class="cell ar" data-i="${x[0]}">${x[1]}</button>`).join("")}</div><div class="grid" id=r>${R.map(x=>`<button class="cell" data-i="${x[0]}">${x[1]}</button>`).join("")}</div></div>`);
+document.querySelectorAll(".cell").forEach(c=>c.onclick=()=>{if(c.classList.contains("gone"))return;const side=c.parentNode.id;
+if(a&&a.side==side){a.el.classList.remove("sel");a=null}
+if(!a){a={el:c,side,i:c.dataset.i};c.classList.add("sel");return}
+const good=a.i==c.dataset.i,p=a.el;p.classList.remove("sel");
+if(good){[p,c].forEach(e=>e.classList.add("ok"));timers.push(setTimeout(()=>{[p,c].forEach(e=>e.classList.add("gone"));if(++done==4)fin(4/(4+miss)*100,40-miss*5<0?0:40-miss*5)},400))}
+else{miss++;[p,c].forEach(e=>e.classList.add("no"));timers.push(setTimeout(()=>[p,c].forEach(e=>e.classList.remove("no")),500))}a=null})}
+function memory(){const ws=sh(T[pos.t].w).slice(0,4);let cs=sh(ws.flatMap((w,i)=>[[i,w[0],"ar"],[i,w[2],""]])),open2=[],found=0,tries=0,lock=false;
+go(bar(["Keluar",`gameMenu(${pos.t})`],"Memory Match")+`<p>Cari pasangan kartu Arab dan artinya.</p><div class="mem">${cs.map((c,j)=>`<button class="cell down" data-j="${j}">❓</button>`).join("")}</div>`);
+const els=[...document.querySelectorAll(".mem .cell")];
+els.forEach((e,j)=>e.onclick=()=>{if(lock||open2.includes(j)||e.classList.contains("ok"))return;e.className="cell "+cs[j][2];e.textContent=cs[j][1];open2.push(j);
+if(open2.length==2){tries++;lock=true;const[x,y]=open2;if(cs[x][0]==cs[y][0]){[x,y].forEach(q=>els[q].classList.add("ok"));open2=[];lock=false;if(++found==4)timers.push(setTimeout(()=>fin(4/tries*100,Math.max(10,50-(tries-4)*5)),600))}
+else timers.push(setTimeout(()=>{[x,y].forEach(q=>{els[q].className="cell down";els[q].textContent="❓"});open2=[];lock=false},900))}})}
+function order(){const ss=sh(T[pos.t].s);let n=0,ok=0,tries=0;
+function nx(){const [ar,id]=ss[n],ws=ar.split(" ");let sel=[];const pool=sh(ws.map((w,i)=>[w,i]));
+go(bar(["Keluar",`gameMenu(${pos.t})`],`${n+1}/${ss.length}`)+`<div class="card q"><p>Susun kalimat untuk arti:</p><b>${id}</b></div><div class="slot ar" id=sl aria-label="Jawaban"></div><div class="words ar" id=wd></div><div class="fb" id=fb></div><div class="grid g2" style="margin-top:10px"><button class="btn alt" id=rs>↩️ Ulangi</button><button class="btn alt" onclick="speak('${ar}')">🔊 Dengar</button></div>`);
+const draw=()=>{sl.innerHTML=sel.map(x=>`<span class="cell ar">${x[0]}</span>`).join("");wd.innerHTML=pool.map(x=>`<button class="cell ar ${sel.includes(x)?'gone':''}" data-i="${x[1]}">${x[0]}</button>`).join("");
+wd.querySelectorAll(".cell").forEach((b,j)=>b.onclick=()=>{sel.push(pool[j]);draw();if(sel.length==ws.length){tries++;const good=sel.map(x=>x[0]).join(" ")==ar;fb.textContent=good?"Benar! 🎉":"Belum tepat, coba lagi.";if(good){ok++;n++;timers.push(setTimeout(()=>n>=ss.length?fin(ss.length/tries*100,ss.length*20):nx(),900))}else timers.push(setTimeout(()=>{sel=[];fb.textContent="";draw()},900))}})};
+rs.onclick=()=>{sel=[];draw()};draw()}nx()}
+start();
+</script>
+</body>
+</html>
